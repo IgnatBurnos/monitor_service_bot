@@ -1,0 +1,18 @@
+# Netdata cache and runtime data
+netdata/lib/
+netdata/cache/
+netdata/lock/
+netdata/logs/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS junk
+*.log
+*.tmp
+.DS_Store
+
+# Docker
+*.pid
+.env

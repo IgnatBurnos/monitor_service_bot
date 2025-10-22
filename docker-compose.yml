@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  statusbot:
+    container_name: statusbot
+    build:
+      context: ./repos/statusbot
+      dockerfile: Dockerfile
+    image: statusbot:latest
+    restart: always
+    # ВНИМАНИЕ: формат-СПИСОК — безопасен для двоеточий в значениях
+    environment:
+      - BOT_TOKEN=8464706488:AAHBhshXMH7DQBKjyfYTN66oh6YFaK59v8Q
+      - CONTAINER=multiweatherbot
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+
+  multiweatherbot:
+    container_name: multiweatherbot
+    build:
+      context: ./repos/multiweatherbot
+      dockerfile: Dockerfile
+    image: multiweatherbot:latest
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f bot.py >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  netdata:
+    image: netdata/netdata:stable
+    container_name: netdata
+    restart: always
+    pid: host
+    network_mode: host
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      - ./netdata/config:/etc/netdata
+      - ./netdata/lib:/var/lib/netdata
+      - ./netdata/cache:/var/cache/netdata
+      - /etc/passwd:/host/etc/passwd:ro
+      - /etc/group:/host/etc/group:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
